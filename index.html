@@ -1527,5 +1527,33 @@ function labZoomReset(animate){
  document.getElementById('ll-lightbox').addEventListener('close',function(){labZoomReset(false)});
 })();
 </script>
+<script>
+/* 診斷小工具：只有網址後面加 ?debug 才會出現，一般訪客看不到 */
+(function(){
+ if(!/[?&]debug\b/.test(location.search))return;
+ const box=document.createElement('div');
+ box.style.cssText='position:fixed;left:6px;bottom:6px;z-index:2147483647;max-width:94vw;padding:6px 8px;background:rgba(0,0,0,.78);color:#0f0;font:11px/1.35 monospace;white-space:pre-wrap;pointer-events:none;border-radius:4px';
+ const dialog=document.getElementById('ll-lightbox');
+ function update(){
+  const dpr=window.devicePixelRatio||1;
+  const img=document.getElementById('ll-lightbox-image');
+  const lines=['DPR '+dpr+'  視窗 '+innerWidth+'x'+innerHeight+'  實際像素 '+Math.round(innerWidth*dpr)+'x'+Math.round(innerHeight*dpr)];
+  if(dialog.open&&img){
+   const r=img.getBoundingClientRect();const s=(typeof labZoom!=='undefined')?labZoom.scale:1;
+   const nat=img.naturalWidth;const isFull=!/thumbs\//.test(img.currentSrc||img.src);
+   const baseW=img.offsetWidth;
+   const need=Math.round(baseW*s*dpr);
+   lines.push('載入的是：'+(isFull?'高畫質版':'縮圖版')+'  ('+(img.currentSrc||img.src).split('/').pop()+')');
+   lines.push('圖片原始寬 '+nat+' px  畫面上寬 '+Math.round(baseW)+' css px');
+   lines.push('放大 '+s.toFixed(2)+'x  需要 '+need+' px  現有 '+nat+' px  → '+(nat>=need?'足夠清楚':'不夠，會變糊（約 '+Math.round(nat/need*100)+'%）'));
+   const conn=navigator.connection;
+   if(conn)lines.push('網路 '+(conn.effectiveType||'?')+'  下行 '+(conn.downlink||'?')+' Mbps  省流量 '+(conn.saveData?'開':'關'));
+  }else lines.push('（打開一張 Lab Life 照片後會顯示圖片資訊）');
+  box.textContent=lines.join('\n');
+ }
+ document.body.appendChild(box);
+ setInterval(update,300);update();
+})();
+</script>
 </body>
 </html>
