@@ -513,7 +513,7 @@ h1{font-size:0;margin:0}
   .alum-card .alum-year{grid-column:2;grid-row:3;justify-self:start;margin-top:6px}
   .alum-card .alum-status{grid-column:2;grid-row:4}
 }
-.alum-card .alum-role{text-align:justify;hyphens:manual;-webkit-hyphens:manual}
+.alum-card .alum-role{text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .alum-card .alum-school{font-weight:500;color:var(--ink)}
 .alum-card .mem-names{flex-direction:row;flex-wrap:nowrap;align-items:baseline;justify-content:flex-start;gap:5px;text-align:left}
 .alum-card .mem-name{font-weight:600}
@@ -528,7 +528,7 @@ h1{font-size:0;margin:0}
 #subpanel-current .mem-card .mem-name{font-weight:600}
 #subpanel-current .mem-card .mem-zh{font-weight:600;color:var(--ink)}
 #subpanel-current .mem-card .mem-degree{grid-column:3;grid-row:1;justify-self:end;align-self:center;margin-top:0}
-#subpanel-current .mem-card .mem-research{grid-column:2 / span 2;grid-row:2;font-size:15px;color:var(--mid);margin-top:6px;line-height:1.55;text-align:justify;hyphens:manual;-webkit-hyphens:manual}
+#subpanel-current .mem-card .mem-research{grid-column:2 / span 2;grid-row:2;font-size:15px;color:var(--mid);margin-top:6px;line-height:1.55;text-align:left;hyphens:manual;-webkit-hyphens:manual}
 #subpanel-current .mem-card:not(:has(.mem-research)) .mem-names{grid-row:1 / span 2;align-self:center}
 #subpanel-current .mem-card:not(:has(.mem-research)) .mem-degree{grid-row:1 / span 2;align-self:center}
 @media(max-width:600px){
@@ -545,7 +545,8 @@ h1{font-size:0;margin:0}
 @media(max-width:600px){.alum-card,#subpanel-current .mem-card{--ph:100px}}
 /* People 卡片樣式結束 */
 /* Research 頁面：說明文字左右對齊 */
-#panel-research .sh-desc,#panel-research .res-desc{text-align:justify;hyphens:manual;-webkit-hyphens:manual}
+#panel-research .sh-desc{text-align:justify;hyphens:manual;-webkit-hyphens:manual}
+#panel-research .res-desc{text-align:left;hyphens:manual;-webkit-hyphens:manual}
 .nw{white-space:nowrap}
 .alum-name{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:700;color:var(--ink)}
 .alum-role{font-size:15px;color:var(--mid);margin-top:6px;line-height:1.55}
