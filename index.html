@@ -720,7 +720,7 @@ footer{
 .ll-lightbox-close:hover,.ll-lightbox-nav:hover{background:var(--bg2)}
 .ll-stage{position:relative;overflow:hidden;border-radius:5px}
 .ll-lightbox #ll-lightbox-peek{position:absolute;top:0;left:0;pointer-events:none}
-.ll-lightbox img{display:block;width:100%;height:min(72vh,800px);object-fit:contain;background:#f4f5f7;border-radius:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none;will-change:transform,opacity}
+.ll-lightbox img{display:block;width:100%;height:min(72vh,800px);object-fit:contain;background:#f4f5f7;border-radius:5px;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
 .ll-lightbox-meta{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:12px}
 .ll-lightbox-caption{min-width:0}
 .ll-lightbox-title{font-family:'Plus Jakarta Sans',sans-serif;font-size:16px;font-weight:600;line-height:1.5}
@@ -1217,7 +1217,7 @@ function labRenderPhoto(){
  document.getElementById('ll-lightbox-position').textContent=(labActivePhoto+1)+' / '+album.photos.length;
  document.getElementById('ll-lightbox-controls').hidden=false;
  if(typeof labUpgradePhoto==='function')labUpgradePhoto(photo);
- if(typeof labPreloadNeighbors==='function')labPreloadNeighbors();
+ if(typeof labScheduleNeighbors==='function')labScheduleNeighbors(photo);
 }
 function labOpenAlbum(id){
  if(!LAB_LIFE_ALBUMS[id])return;
@@ -1258,14 +1258,29 @@ function labMovePhoto(direction){
 }
 const labPreloaded={};
 function labPreload(src){if(!src||labPreloaded[src])return;const image=new Image();image.src=src;labPreloaded[src]=image}
-function labPreloadNeighbors(){
+function labPreloadNeighborThumbs(){
  [1,-1].forEach(function(direction){
   const target=labTarget(direction);
   if(!target)return;
   const photo=LAB_LIFE_ALBUMS[target.id].photos[target.index];
   if(photo.thumb&&photo.thumb!==photo.src)labPreload(photo.thumb);
-  labPreload(photo.src);
  });
+}
+function labPreloadNeighbors(){
+ [1,-1].forEach(function(direction){
+  const target=labTarget(direction);
+  if(!target)return;
+  labPreload(LAB_LIFE_ALBUMS[target.id].photos[target.index].src);
+ });
+}
+/* 手機網路較慢時，先讓目前這張的高畫質版載完，再預載前後張的高畫質版，避免互相搶頻寬 */
+function labScheduleNeighbors(photo){
+ labPreloadNeighborThumbs();
+ if(!photo.thumb||photo.thumb===photo.src||labFullLoaded(photo.src)||!labPreloaded[photo.src]){labPreloadNeighbors();return}
+ const stamp=labActiveAlbum+'#'+labActivePhoto;
+ const run=function(){if(labActiveAlbum+'#'+labActivePhoto===stamp)labPreloadNeighbors()};
+ labPreloaded[photo.src].addEventListener('load',run,{once:true});
+ labPreloaded[photo.src].addEventListener('error',run,{once:true});
 }
 function labFullLoaded(src){const loader=labPreloaded[src];return !!(loader&&loader.complete&&loader.naturalWidth>0)}
 function labPhotoDisplaySrc(photo){return(photo.thumb&&photo.thumb!==photo.src&&!labFullLoaded(photo.src))?photo.thumb:photo.src}
