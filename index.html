@@ -1550,6 +1550,9 @@ function labZoomReset(animate){
    if(conn)lines.push('網路 '+(conn.effectiveType||'?')+'  下行 '+(conn.downlink||'?')+' Mbps  省流量 '+(conn.saveData?'開':'關'));
   }else lines.push('（打開一張 Lab Life 照片後會顯示圖片資訊）');
   box.textContent=lines.join('\n');
+  /* 照片對話框會蓋在最上層，所以照片打開時把小框搬進對話框裡 */
+  const host=dialog.open?dialog:document.body;
+  if(box.parentNode!==host)host.appendChild(box);
  }
  document.body.appendChild(box);
  setInterval(update,300);update();
