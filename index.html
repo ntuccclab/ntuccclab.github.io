@@ -106,8 +106,13 @@ nav{
   .mm-btn + .mm-btn{border-top:1px solid var(--rule)}
   .mm-btn.active{color:var(--blue);font-weight:600;border-left-color:var(--blue);background:var(--blue-light)}
 }
+/* 手機版：往下捲時上方導覽列收起，往上捲時再出現 */
+@media(max-width:768px){
+  nav{transition:transform .28s ease,box-shadow .28s ease}
+  nav.nav-hidden{transform:translateY(calc(-100% - env(safe-area-inset-top,0px)));box-shadow:none}
+}
 @media(prefers-reduced-motion:reduce){
-  .nav-toggle span,.mobile-menu,.mobile-menu.open{transition:none}
+  .nav-toggle span,.mobile-menu,.mobile-menu.open,nav{transition:none}
 }
 
 /* ── TAB BAR ── */
@@ -1103,6 +1108,23 @@ function switchTab(tab){
   window.scrollTo({top:0,behavior:'instant'});
   location.hash = tab === 'home' ? '' : tab;
 }
+(function(){
+  const nav=document.querySelector('nav');
+  const phone=window.matchMedia?window.matchMedia('(max-width:768px)'):null;
+  let lastY=window.pageYOffset||0,ticking=false;
+  function update(){
+    ticking=false;
+    const y=Math.max(0,window.pageYOffset||0);
+    const menu=document.getElementById('mobile-menu');
+    const menuOpen=!!(menu&&menu.classList.contains('open'));
+    if(!phone||!phone.matches||menuOpen||y<=nav.offsetHeight){nav.classList.remove('nav-hidden');lastY=y;return}
+    const delta=y-lastY;
+    if(delta>6){nav.classList.add('nav-hidden');lastY=y}
+    else if(delta<-6){nav.classList.remove('nav-hidden');lastY=y}
+  }
+  window.addEventListener('scroll',function(){if(!ticking){ticking=true;requestAnimationFrame(update)}},{passive:true});
+  if(phone){const reset=function(){nav.classList.remove('nav-hidden');lastY=window.pageYOffset||0};if(phone.addEventListener)phone.addEventListener('change',reset);else if(phone.addListener)phone.addListener(reset)}
+})();
 function toggleMenu(force){
   const menu=document.getElementById('mobile-menu');const button=document.getElementById('nav-toggle');
   if(!menu||!button)return;
