@@ -754,6 +754,29 @@ footer{
 #panel-lablife [hidden],.ll-lightbox [hidden]{display:none!important}
 @media(max-width:700px){#panel-lablife .ll-year-filters{gap:6px;margin-bottom:24px}#panel-lablife .ll-year-filter{padding:7px 11px}#panel-lablife .ll-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 16px}#panel-lablife .ll-cap{font-size:16px}.ll-lightbox{padding:12px}.ll-lightbox img{height:60vh}.ll-lightbox-meta{align-items:flex-start;flex-direction:column;gap:10px}}
 @media(max-width:480px){#panel-lablife .ll-grid{grid-template-columns:1fr}}
+/* Lab Life 點開照片：整頁鋪滿、淺色模糊背景（用照片本身放大模糊後蓋上 85% 白色） */
+.ll-lightbox{width:100%;max-width:none;height:100vh;height:100dvh;max-height:none;margin:0;padding:20px 32px 22px;border-radius:0;box-shadow:none;overflow:hidden;background:#fff;color:var(--ink)}
+.ll-lightbox[open]{display:flex;flex-direction:column;animation:ll-lb-fade .28s ease}
+@keyframes ll-lb-fade{from{opacity:0}to{opacity:1}}
+/* 點開照片時隱藏後面頁面的捲軸，左右邊界才會對稱 */
+html:has(.ll-lightbox[open]){overflow:hidden}
+.ll-lightbox::before{content:'';position:absolute;inset:-90px;z-index:-1;background:linear-gradient(rgba(255,255,255,.85),rgba(255,255,255,.85)),var(--lb-bg) center/cover no-repeat;filter:blur(56px) saturate(1.2);pointer-events:none}
+.ll-lightbox-top{flex:none;margin-bottom:6px;position:relative;z-index:3}
+.ll-stage{flex:1 1 auto;min-height:0;border-radius:0;transition:margin .4s cubic-bezier(.22,1,.36,1)}
+.ll-lightbox img{height:100%;background:transparent;border-radius:0}
+.ll-lightbox-meta{flex:none;margin-top:14px;position:relative;z-index:3}
+.ll-lightbox-close{width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:#4b4f56;font-size:0;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.ll-lightbox-close::before{content:'\00d7';font-family:Arial,sans-serif;font-size:34px;font-weight:300;line-height:1}
+.ll-lightbox-nav{width:36px;height:36px;background:transparent;color:#4b4f56}
+.ll-lightbox-nav svg{width:22px;height:22px;stroke-width:1.6}
+.ll-lightbox-close:hover,.ll-lightbox-nav:hover,.ll-lightbox-nav:active{background:rgba(0,0,0,.06);color:#000}
+/* 手動放大照片時：照片的範圍往四個方向均勻擴到整個畫面，標題、箭頭、關閉鈕疊在照片上 */
+.ll-lightbox[data-zoomfill] .ll-stage{margin:calc(var(--zf-t,0px) * -1) calc(var(--zf-r,0px) * -1) calc(var(--zf-b,0px) * -1) calc(var(--zf-l,0px) * -1)}
+.ll-lightbox[data-zoomfill] .ll-lightbox-meta{pointer-events:none}
+.ll-lightbox[data-zoomfill] .ll-lightbox-meta button{pointer-events:auto}
+.ll-lightbox[data-zoomfill] .ll-lightbox-caption,.ll-lightbox[data-zoomfill] .ll-note-mid,.ll-lightbox[data-zoomfill] .ll-lightbox-controls,.ll-lightbox[data-zoomfill] .ll-lightbox-close{text-shadow:0 0 10px rgba(255,255,255,.95);filter:drop-shadow(0 0 6px rgba(255,255,255,.9))}
+@media(max-width:700px){.ll-lightbox{padding:12px 14px 16px}}
+@media(prefers-reduced-motion:reduce){.ll-stage{transition:none}}
 </style>
 </head>
 <body>
@@ -1633,6 +1656,28 @@ function labZoomReset(animate){
  }
  document.body.appendChild(box);
  setInterval(update,300);update();
+})();
+</script>
+<script>
+/* Lab Life 點開照片：背景用目前這張照片、放大照片時整個畫面鋪滿 */
+(function(){
+ var dialog=document.getElementById('ll-lightbox'),shown=document.getElementById('ll-lightbox-image'),stageEl=document.querySelector('#ll-lightbox .ll-stage');
+ if(!dialog||!shown||!stageEl)return;
+ function syncBg(){var src=shown.getAttribute('src');if(src)dialog.style.setProperty('--lb-bg','url("'+src+'")')}
+ syncBg();new MutationObserver(syncBg).observe(shown,{attributes:true,attributeFilter:['src']});
+ function syncZoomFill(){
+  var zoomed=shown.classList.contains('zoomed'),on=dialog.hasAttribute('data-zoomfill');
+  if(zoomed&&!on){
+   var d=dialog.getBoundingClientRect(),s=stageEl.getBoundingClientRect();
+   dialog.style.setProperty('--zf-t',Math.max(0,s.top-d.top)+'px');
+   dialog.style.setProperty('--zf-b',Math.max(0,d.bottom-s.bottom)+'px');
+   dialog.style.setProperty('--zf-l',Math.max(0,s.left-d.left)+'px');
+   dialog.style.setProperty('--zf-r',Math.max(0,d.right-s.right)+'px');
+   dialog.setAttribute('data-zoomfill','');
+  }else if(!zoomed&&on){dialog.removeAttribute('data-zoomfill')}
+ }
+ new MutationObserver(syncZoomFill).observe(shown,{attributes:true,attributeFilter:['class']});
+ dialog.addEventListener('close',function(){dialog.removeAttribute('data-zoomfill')});
 })();
 </script>
 </body>
